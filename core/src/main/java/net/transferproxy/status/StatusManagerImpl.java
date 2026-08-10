@@ -65,13 +65,12 @@ public final class StatusManagerImpl implements StatusManager {
         final ProxyConfiguration.Status config = TransferProxy.getInstance().getConfiguration().getStatus();
         this.name = config.getName();
         this.description = MiniMessage.miniMessage().deserialize(config.getDescription());
-        final String rawProtocol = config.getProtocol();
-        if (rawProtocol.equalsIgnoreCase("auto")) {
+        if (config.getProtocol() == -1) {
             this.autoProtocol = true;
             this.protocol = -1;
         } else {
             this.autoProtocol = false;
-            this.protocol = this.parseProtocol(rawProtocol);
+            this.protocol = config.getProtocol();
         }
         this.online = config.getOnline();
         this.maxOnline = config.getMaxOnline();
@@ -94,7 +93,12 @@ public final class StatusManagerImpl implements StatusManager {
                     connection.sendPacket(this.builtResponse);
                     return;
                 }
-                response = this.buildDefaultResponse(event.getConnection().getProtocol());
+
+                int protocol = Math.max(
+                        TransferProxy.getInstance().getConfiguration().getStatus().getProtocol(),
+                        event.getConnection().getProtocol()
+                );
+                response = this.buildDefaultResponse(protocol);
             }
             connection.sendStatusResponse(response);
         }
@@ -110,14 +114,6 @@ public final class StatusManagerImpl implements StatusManager {
                 .online(this.online)
                 .max(this.maxOnline)
                 .build();
-    }
-
-    private int parseProtocol(final @NotNull String rawProtocol) {
-        try {
-            return Integer.parseInt(rawProtocol);
-        } catch (final NumberFormatException exception) {
-            throw new NumberFormatException("Status protocol must be a number: " + rawProtocol);
-        }
     }
 
     private @Nullable String readFavicon(final Path path) {

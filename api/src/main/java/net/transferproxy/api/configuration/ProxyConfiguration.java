@@ -174,13 +174,12 @@ public interface ProxyConfiguration {
 
         /**
          * Gets the protocol version of proxy sent to clients.
-         * 'AUTO' automatically matches the client's version.
+         * '-1' automatically matches the client's version.
          *
          * @return the protocol version identifier, never {@code null}
          */
-        @NotNull
         @Contract(pure = true)
-        String getProtocol();
+        int getProtocol();
 
         /**
          * Gets the online displayed in client server lists.

@@ -124,7 +124,7 @@ public class YamlProxyConfiguration implements ProxyConfiguration {
 
         private final String name;
         private final String description;
-        private final String protocol;
+        private final int protocol;
         private final int online;
         private final int maxOnline;
         private final String faviconPath;
@@ -132,7 +132,7 @@ public class YamlProxyConfiguration implements ProxyConfiguration {
         private YamlStatus() {
             this.name = "TransferProxy";
             this.description = "<green>A TransferProxy server";
-            this.protocol = "AUTO";
+            this.protocol = -1;
             this.online = -1;
             this.maxOnline = -1;
             this.faviconPath = "./favicon.png";
@@ -149,7 +149,7 @@ public class YamlProxyConfiguration implements ProxyConfiguration {
         }
 
         @Override
-        public @NotNull String getProtocol() {
+        public int getProtocol() {
             return this.protocol;
         }
 

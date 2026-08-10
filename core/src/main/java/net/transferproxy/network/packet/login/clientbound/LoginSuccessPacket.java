@@ -48,6 +48,8 @@ public record LoginSuccessPacket(UUID uuid, String username, Property[] properti
                         16));
         if (connection.getProtocol() < 768) { // 768 = 1.21.2
             buf.readBoolean();
+        } else if (connection.getProtocol() >= 776) { // 776 = 26.2
+            readUUID(buf);
         }
     }
 
@@ -55,6 +57,7 @@ public record LoginSuccessPacket(UUID uuid, String username, Property[] properti
     public void write(final @NotNull Protocolized protocolized, final @NotNull ByteBuf buf) {
         writeUUID(buf, this.uuid);
         writeString(buf, this.username, 16);
+
         if (this.properties == null) {
             writeVarInt(buf, 0);
         } else {
@@ -72,6 +75,8 @@ public record LoginSuccessPacket(UUID uuid, String username, Property[] properti
         }
         if (protocolized.getProtocol() < 768) { // 768 = 1.21.2
             buf.writeBoolean(true);
+        } else if (protocolized.getProtocol() >= 776) { // 776 = 26.2
+            writeUUID(buf, UUID.randomUUID());
         }
     }
 

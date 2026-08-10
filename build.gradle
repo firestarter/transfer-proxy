@@ -1,5 +1,5 @@
 group = 'net.transferproxy'
-version = '1.2.1'
+version = '1.2.2-SNAPSHOT'
 
 buildscript {
     repositories {
@@ -34,8 +34,7 @@ allprojects {
 
     java {
         toolchain {
-            languageVersion = JavaLanguageVersion.of(17)
-            vendor = JvmVendorSpec.ADOPTIUM
+            languageVersion = JavaLanguageVersion.of(25)
         }
     }
 

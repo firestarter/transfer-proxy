@@ -4,16 +4,16 @@ buildscript() {
             url 'https://jitpack.io'
         }
     }
-    dependencies {
-        classpath 'com.github.YvanMazy.MinecraftRemapperGradle:MinecraftRemapperGradle:a2558bb063'
-    }
+//     dependencies {
+//         classpath 'com.github.YvanMazy.MinecraftRemapperGradle:MinecraftRemapperGradle:a2558bb063'
+//     }
 }
 
 plugins {
-    id 'com.gradleup.shadow' version '8.3.0'
+    id 'com.gradleup.shadow' version '9.2.2'
 }
 
-apply plugin: 'be.yvanmazy.minecraftremapper.gradle'
+// apply plugin: 'be.yvanmazy.minecraftremapper.gradle'
 
 dependencies {
     // Project API
@@ -23,16 +23,16 @@ dependencies {
     testImplementation project(path: ':api', configuration: 'testClasses')
 }
 
-minecraftRemapper {
-    version = "1.21.11"
-    directionType = 'CLIENT'
-    includeRemappedJarDependency = true
-    includeLibrariesDependency = true
-    includeRawJarDependency = true
-    remappedJarDependenciesConfigurations = ["integrationTestCompileOnly"]
-    librariesDependenciesConfigurations = ["integrationTestCompileOnly"]
-    rawJarDependenciesConfigurations = ["integrationTestRuntimeOnly"]
-}
+// minecraftRemapper {
+//     version = "1.21.11"
+//     directionType = 'CLIENT'
+//     includeRemappedJarDependency = true
+//     includeLibrariesDependency = true
+//     includeRawJarDependency = true
+//     remappedJarDependenciesConfigurations = ["integrationTestCompileOnly"]
+//     librariesDependenciesConfigurations = ["integrationTestCompileOnly"]
+//     rawJarDependenciesConfigurations = ["integrationTestRuntimeOnly"]
+// }
 
 shadowJar {
     manifest {
@@ -69,9 +69,9 @@ testing {
     }
 }
 
+/*
 def integrationJavaToolchain = {
-    languageVersion = JavaLanguageVersion.of(21)
-    vendor = java.toolchain.vendor
+    languageVersion = JavaLanguageVersion.of(25)
 }
 
 integrationTest {
@@ -84,3 +84,4 @@ integrationTest {
 tasks.compileIntegrationTestJava {
     javaCompiler.set(javaToolchains.compilerFor(integrationJavaToolchain))
 }
+ */

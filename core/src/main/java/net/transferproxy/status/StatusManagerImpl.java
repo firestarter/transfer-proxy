@@ -34,10 +34,7 @@ import net.transferproxy.api.network.connection.PlayerConnection;
 import net.transferproxy.api.network.packet.built.ProtocolizedBuiltPacket;
 import net.transferproxy.api.status.StatusManager;
 import net.transferproxy.api.status.StatusResponse;
-import net.transferproxy.api.util.ComponentProtocolUtil;
 import net.transferproxy.api.util.IOUtil;
-import net.transferproxy.network.packet.built.ProtocolizedBuiltPacketImpl;
-import net.transferproxy.network.packet.status.clientbound.StatusResponsePacket;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -76,10 +73,12 @@ public final class StatusManagerImpl implements StatusManager {
         this.maxOnline = config.getMaxOnline();
         this.favicon = this.readFavicon(Path.of(config.getFaviconPath()));
 
+        /*
         if (!this.autoProtocol) {
             final StatusResponsePacket packet = new StatusResponsePacket(this.buildDefaultResponse(-1));
             this.builtResponse = new ProtocolizedBuiltPacketImpl(packet, true, ComponentProtocolUtil.getSerializerProtocols());
         }
+         */
     }
 
     @Override
@@ -105,11 +104,16 @@ public final class StatusManagerImpl implements StatusManager {
     }
 
     @Override
-    public @NotNull StatusResponse buildDefaultResponse(final int protocol) {
+    public @NotNull StatusResponse buildDefaultResponse(int protocol) {
+        protocol = Math.max(
+                TransferProxy.getInstance().getConfiguration().getStatus().getProtocol(),
+                protocol
+        );
+
         return StatusResponse.builder()
                 .name(this.name)
                 .description(this.description)
-                .protocol(this.autoProtocol ? protocol : this.protocol)
+                .protocol(protocol)
                 .favicon(this.favicon)
                 .online(this.online)
                 .max(this.maxOnline)

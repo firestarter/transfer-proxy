@@ -26,12 +26,14 @@ package net.transferproxy.network.packet.provider;
 
 import net.transferproxy.api.network.packet.provider.PacketProviderGroup;
 import net.transferproxy.network.packet.provider.impl.LatestPacketProviderGroup;
+import net.transferproxy.network.packet.provider.impl.V26_2PacketProviderGroup;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 public final class PacketProviderGroups {
 
     private static final PacketProviderGroup LATEST_GROUP = new LatestPacketProviderGroup();
+    private static final PacketProviderGroup V26_2_GROUP = new V26_2PacketProviderGroup();
 
     private PacketProviderGroups() throws IllegalAccessException {
         throw new IllegalAccessException("You cannot instantiate this class");
@@ -39,7 +41,7 @@ public final class PacketProviderGroups {
 
     @Contract(pure = true)
     public static @NotNull PacketProviderGroup determineGroup(final int protocol) {
-        return LATEST_GROUP;
+        return protocol >= 777 ? LATEST_GROUP : V26_2_GROUP; // 777 = 26.3
     }
 
     @Contract(pure = true)

@@ -1,19 +1,19 @@
 buildscript() {
     repositories {
         maven {
-            url 'https://jitpack.io'
+            url = 'https://jitpack.io'
         }
     }
-//     dependencies {
-//         classpath 'com.github.YvanMazy.MinecraftRemapperGradle:MinecraftRemapperGradle:a2558bb063'
-//     }
+    dependencies {
+        classpath 'com.github.YvanMazy.MinecraftRemapperGradle:MinecraftRemapperGradle:bf2e1e35e0'
+    }
 }
 
 plugins {
-    id 'com.gradleup.shadow' version '9.2.2'
+    id 'com.gradleup.shadow' version '9.6.1'
 }
 
-// apply plugin: 'be.yvanmazy.minecraftremapper.gradle'
+apply plugin: 'be.yvanmazy.minecraftremapper.gradle'
 
 dependencies {
     // Project API
@@ -23,22 +23,22 @@ dependencies {
     testImplementation project(path: ':api', configuration: 'testClasses')
 }
 
-// minecraftRemapper {
-//     version = "1.21.11"
-//     directionType = 'CLIENT'
-//     includeRemappedJarDependency = true
-//     includeLibrariesDependency = true
-//     includeRawJarDependency = true
-//     remappedJarDependenciesConfigurations = ["integrationTestCompileOnly"]
-//     librariesDependenciesConfigurations = ["integrationTestCompileOnly"]
-//     rawJarDependenciesConfigurations = ["integrationTestRuntimeOnly"]
-// }
+minecraftRemapper {
+    version = "26.3"
+    directionType = 'CLIENT'
+    includeRemappedJarDependency = true
+    includeLibrariesDependency = true
+    includeRawJarDependency = true
+    remappedJarDependenciesConfigurations = ["integrationTestCompileOnly"]
+    librariesDependenciesConfigurations = ["integrationTestCompileOnly"]
+    rawJarDependenciesConfigurations = ["integrationTestRuntimeOnly"]
+}
 
 shadowJar {
     manifest {
         attributes 'Main-Class': 'net.transferproxy.main.Main'
     }
-    archiveClassifier.set('')
+    archiveClassifier.set('all')
 }
 
 tasks.register('copyJar', Copy) {
@@ -57,7 +57,7 @@ testing {
         targets.configureEach {
 
             repositories {
-                maven { url 'https://jitpack.io' }
+                maven { url = 'https://jitpack.io' }
             }
 
             dependencies {
@@ -69,9 +69,9 @@ testing {
     }
 }
 
-/*
 def integrationJavaToolchain = {
     languageVersion = JavaLanguageVersion.of(25)
+    vendor = java.toolchain.vendor
 }
 
 integrationTest {
@@ -84,4 +84,3 @@ integrationTest {
 tasks.compileIntegrationTestJava {
     javaCompiler.set(javaToolchains.compilerFor(integrationJavaToolchain))
 }
- */

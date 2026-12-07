@@ -51,7 +51,12 @@ public record PluginMessagePacket(String channel, @Nullable PayloadData payload)
     public static PluginMessagePacket from(final @NotNull ByteBuf buf) {
         final String channel = readString(buf);
         final Function<ByteBuf, PayloadData> function = REGISTRY.get(channel);
-        return new PluginMessagePacket(channel, function != null ? function.apply(buf) : null);
+        if (function == null) {
+            // Unknown channel: consume the payload so it is ignored instead of failing the extra byte check
+            buf.skipBytes(buf.readableBytes());
+            return new PluginMessagePacket(channel, null);
+        }
+        return new PluginMessagePacket(channel, function.apply(buf));
     }
 
     @Override

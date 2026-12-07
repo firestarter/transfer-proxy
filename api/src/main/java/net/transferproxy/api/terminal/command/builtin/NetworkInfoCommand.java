@@ -87,7 +87,7 @@ public final class NetworkInfoCommand implements TerminalCommandExecutor {
                     stateName = state.name();
 
                     if (state.isLogin()) {
-                        ansi.fgBrightBlack().a(" | Name: ").fgDefault().a(Objects.requireNonNullElse(connection.getName(), "-"));
+                        ansi.fgBrightBlack().a(" | Name: ").fgDefault().a(FormatUtil.stripControlCharacters(Objects.requireNonNullElse(connection.getName(), "-")));
                         ansi.fgBrightBlack().a(" | Protocol: ").fgDefault().a(connection.getProtocol());
                     }
                 } else {

@@ -48,8 +48,8 @@ public abstract class SelectKnownPacksPacket implements Packet {
 
     protected static <T> T from(final @NotNull ByteBuf buf, final @NotNull Function<List<KnownPack>, T> function) {
         final int size = readVarInt(buf);
-        if (size > 64) {
-            throw new DecoderException("Too many known packs found: " + size);
+        if (size < 0 || size > 64) {
+            throw new DecoderException("Invalid known packs count: " + size);
         }
         final List<KnownPack> packs = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {

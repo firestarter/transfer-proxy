@@ -47,6 +47,30 @@ public final class FormatUtil {
         return String.format("%.2f %sB", bytes / Math.pow(1024, exp), pre);
     }
 
+    /**
+     * Replaces control characters with {@code ?} so that text received from a client
+     * cannot forge log lines or send escape sequences to a terminal.
+     *
+     * @param text the text to clean
+     *
+     * @return the text without control characters
+     */
+    @Contract(pure = true)
+    public static @NotNull String stripControlCharacters(final @NotNull String text) {
+        StringBuilder builder = null;
+        for (int i = 0; i < text.length(); i++) {
+            final char c = text.charAt(i);
+            // ISO control covers C0, DEL and C1 (including the single-byte CSI); the last two are line separators
+            if (Character.isISOControl(c) || c == '\u2028' || c == '\u2029') {
+                if (builder == null) {
+                    builder = new StringBuilder(text);
+                }
+                builder.setCharAt(i, '?');
+            }
+        }
+        return builder != null ? builder.toString() : text;
+    }
+
     @Contract(pure = true)
     public static @NotNull String formatDuration(final @NotNull Duration duration) {
         final long days = duration.toDays();

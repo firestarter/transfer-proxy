@@ -25,8 +25,14 @@
 package net.transferproxy.network.packet.handshake;
 
 import net.transferproxy.api.network.connection.ConnectionState;
+import net.transferproxy.api.network.connection.PlayerConnection;
+import net.transferproxy.api.util.test.MockedTransferProxy;
 import net.transferproxy.network.packet.PacketTestBase;
 import org.junit.jupiter.api.Test;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 class HandshakePacketTest extends PacketTestBase {
 
@@ -38,6 +44,16 @@ class HandshakePacketTest extends PacketTestBase {
     @Test
     void testWriteReadWithTooLongHostname() {
         this.testFailOnlyBuffer(new HandshakePacket(-1, "a".repeat(256), 25565, ConnectionState.LOGIN), HandshakePacket::new);
+    }
+
+    @Test
+    void testKickBelowTransferMinimumWithAutoProtocol() {
+        MockedTransferProxy.mock();
+        final PlayerConnection connection = mock(PlayerConnection.class);
+        // 765 = 1.20.4, which has no transfer packet. The default configuration has protocol -1 (auto)
+        new HandshakePacket(765, "localhost", 25565, ConnectionState.LOGIN).handle(connection);
+        verify(connection).sendPacketAndClose(any());
+        verify(connection).setState(ConnectionState.CLOSED);
     }
 
 }

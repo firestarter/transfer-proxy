@@ -1,0 +1,51 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 Yvan Mazy
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+package net.transferproxy.api.util;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+class FormatUtilTest {
+
+    @Test
+    void testStripControlCharactersKeepsCleanText() {
+        final String name = "Steve_123";
+        assertSame(name, FormatUtil.stripControlCharacters(name));
+        // Bedrock names can contain spaces and a prefix
+        assertEquals(".Alex Smith", FormatUtil.stripControlCharacters(".Alex Smith"));
+    }
+
+    @Test
+    void testStripControlCharactersReplacesControls() {
+        assertEquals("a?b", FormatUtil.stripControlCharacters("a\nb"));
+        assertEquals("a?b", FormatUtil.stripControlCharacters("a\rb"));
+        assertEquals("?[2Jx", FormatUtil.stripControlCharacters("\u001B[2Jx"));
+        assertEquals("?x", FormatUtil.stripControlCharacters("\u009Bx"));
+        assertEquals("a?b?", FormatUtil.stripControlCharacters("a b "));
+    }
+
+}

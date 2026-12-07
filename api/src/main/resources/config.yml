@@ -26,9 +26,10 @@ status:
   # Server description (MiniMessage supported)
   # Documentation available here: https://docs.advntr.dev/minimessage/format.html
   description: "<green>A TransferProxy server"
-  # Sets server protocol version. 'AUTO' automatically matches client's version.
-  # You can also directly specify the protocol number, such as 766.
-  protocol: "AUTO"
+  # Minimum protocol version. '-1' automatically matches the client's version in the server list.
+  # When a protocol number is set (such as 777 for 26.3), older clients see that version in the
+  # server list and are kicked on login if 'kick-old-protocol' is enabled.
+  protocol: -1
   # Displayed number of online players.
   # To display a real number of online players, here is the documentation:
   # https://github.com/YvanMazy/TransferProxy/wiki/Display-the-correct-number-of-online-players

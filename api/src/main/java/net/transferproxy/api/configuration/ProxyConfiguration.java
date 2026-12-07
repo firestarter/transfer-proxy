@@ -173,10 +173,12 @@ public interface ProxyConfiguration {
         String getDescription();
 
         /**
-         * Gets the protocol version of proxy sent to clients.
+         * Gets the minimum protocol version accepted by the proxy.
+         * Clients below it see this protocol in the server list and are kicked on login
+         * when {@link Miscellaneous#isKickOldProtocol()} is enabled.
          * '-1' automatically matches the client's version.
          *
-         * @return the protocol version identifier, never {@code null}
+         * @return the minimum protocol version, or {@code -1} for automatic
          */
         @Contract(pure = true)
         int getProtocol();

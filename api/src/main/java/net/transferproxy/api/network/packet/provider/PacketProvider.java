@@ -73,7 +73,7 @@ public interface PacketProvider {
             throw new DecoderException("Invalid packet 0x" + Integer.toHexString(packetId) + " on state: " + state);
         }
 
-        if (packetId >= packets.length) {
+        if (packetId < 0 || packetId >= packets.length) {
             return null;
         }
 

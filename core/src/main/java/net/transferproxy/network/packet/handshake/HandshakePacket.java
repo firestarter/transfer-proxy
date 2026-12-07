@@ -59,8 +59,12 @@ public record HandshakePacket(int protocol, String hostname, int hostPort, Conne
         final TransferProxy proxy = TransferProxy.getInstance();
         final ProxyConfiguration mainConfig = proxy.getConfiguration();
         final ProxyConfiguration.Miscellaneous config = mainConfig.getMiscellaneous();
-        if (this.nextState.isLogin() && config.isKickOldProtocol() && this.protocol < mainConfig.getStatus().getProtocol()) {
+        // 766 = 1.20.5, the first version with the transfer packet
+        final int minimumProtocol = Math.max(766, mainConfig.getStatus().getProtocol());
+        if (this.nextState.isLogin() && config.isKickOldProtocol() && this.protocol < minimumProtocol) {
             connection.sendPacketAndClose(getKickPacket());
+            // Stop decoding the packets that follow (the login start is usually already in the buffer)
+            connection.setState(ConnectionState.CLOSED);
             return;
         }
 

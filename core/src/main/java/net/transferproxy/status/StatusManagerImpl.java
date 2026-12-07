@@ -31,7 +31,6 @@ import net.transferproxy.api.configuration.ProxyConfiguration;
 import net.transferproxy.api.event.EventType;
 import net.transferproxy.api.event.status.StatusRequestEvent;
 import net.transferproxy.api.network.connection.PlayerConnection;
-import net.transferproxy.api.network.packet.built.ProtocolizedBuiltPacket;
 import net.transferproxy.api.status.StatusManager;
 import net.transferproxy.api.status.StatusResponse;
 import net.transferproxy.api.util.IOUtil;
@@ -51,34 +50,18 @@ public final class StatusManagerImpl implements StatusManager {
     private final String name;
     private final Component description;
     private final int protocol;
-    private final boolean autoProtocol;
     private final int online;
     private final int maxOnline;
     private final String favicon;
-
-    private ProtocolizedBuiltPacket builtResponse;
 
     public StatusManagerImpl() {
         final ProxyConfiguration.Status config = TransferProxy.getInstance().getConfiguration().getStatus();
         this.name = config.getName();
         this.description = MiniMessage.miniMessage().deserialize(config.getDescription());
-        if (config.getProtocol() == -1) {
-            this.autoProtocol = true;
-            this.protocol = -1;
-        } else {
-            this.autoProtocol = false;
-            this.protocol = config.getProtocol();
-        }
+        this.protocol = config.getProtocol();
         this.online = config.getOnline();
         this.maxOnline = config.getMaxOnline();
         this.favicon = this.readFavicon(Path.of(config.getFaviconPath()));
-
-        /*
-        if (!this.autoProtocol) {
-            final StatusResponsePacket packet = new StatusResponsePacket(this.buildDefaultResponse(-1));
-            this.builtResponse = new ProtocolizedBuiltPacketImpl(packet, true, ComponentProtocolUtil.getSerializerProtocols());
-        }
-         */
     }
 
     @Override
@@ -88,32 +71,19 @@ public final class StatusManagerImpl implements StatusManager {
         if (event.canSendResponsePacket()) {
             StatusResponse response = event.getResponse();
             if (response == null) {
-                if (this.builtResponse != null) {
-                    connection.sendPacket(this.builtResponse);
-                    return;
-                }
-
-                int protocol = Math.max(
-                        TransferProxy.getInstance().getConfiguration().getStatus().getProtocol(),
-                        event.getConnection().getProtocol()
-                );
-                response = this.buildDefaultResponse(protocol);
+                response = this.buildDefaultResponse(connection.getProtocol());
             }
             connection.sendStatusResponse(response);
         }
     }
 
     @Override
-    public @NotNull StatusResponse buildDefaultResponse(int protocol) {
-        protocol = Math.max(
-                TransferProxy.getInstance().getConfiguration().getStatus().getProtocol(),
-                protocol
-        );
-
+    public @NotNull StatusResponse buildDefaultResponse(final int protocol) {
         return StatusResponse.builder()
                 .name(this.name)
                 .description(this.description)
-                .protocol(protocol)
+                // -1 (auto) is lower than any real protocol, so the client's protocol is used
+                .protocol(Math.max(this.protocol, protocol))
                 .favicon(this.favicon)
                 .online(this.online)
                 .max(this.maxOnline)

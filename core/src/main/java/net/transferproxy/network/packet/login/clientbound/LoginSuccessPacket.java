@@ -59,7 +59,6 @@ public record LoginSuccessPacket(UUID uuid, String username, Property[] properti
     public void write(final @NotNull Protocolized protocolized, final @NotNull ByteBuf buf) {
         writeUUID(buf, this.uuid);
         writeString(buf, this.username, 16);
-
         if (this.properties == null) {
             writeVarInt(buf, 0);
         } else {

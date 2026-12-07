@@ -32,7 +32,6 @@ import org.slf4j.LoggerFactory;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -66,20 +65,20 @@ public class TerminalThread extends Thread {
                 }
                 final String line = this.reader.readLine();
                 if (line == null) {
-                    continue;
+                    // End of stream: stdin is closed or redirected (systemd, docker run -d, < /dev/null).
+                    // It will never deliver a line again, so stop instead of spinning on it.
+                    LOGGER.info("Console input is closed, console commands are disabled");
+                    break;
                 }
 
                 input = line.trim();
                 if (input.isBlank()) {
                     continue;
                 }
-            } catch (final IllegalStateException ignored) {
+            } catch (final IOException e) {
+                // An unreadable stdin (for example under nohup) fails again on every read
+                LOGGER.warn("Console input cannot be read, console commands are disabled", e);
                 break;
-            } catch (final NoSuchElementException ignored) {
-                continue;
-            } catch (final Exception e) {
-                LOGGER.error("Failed to read input", e);
-                continue;
             }
             try {
                 lastExecuted = true;

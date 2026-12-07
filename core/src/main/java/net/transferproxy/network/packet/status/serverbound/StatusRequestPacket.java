@@ -25,6 +25,7 @@
 package net.transferproxy.network.packet.status.serverbound;
 
 import io.netty.buffer.ByteBuf;
+import io.netty.util.AttributeKey;
 import net.transferproxy.api.TransferProxy;
 import net.transferproxy.api.network.connection.PlayerConnection;
 import net.transferproxy.api.network.packet.serverbound.ServerboundPacket;
@@ -33,12 +34,20 @@ import org.jetbrains.annotations.NotNull;
 
 public record StatusRequestPacket() implements ServerboundPacket {
 
+    private static final AttributeKey<Boolean> REQUESTED = AttributeKey.valueOf("transferproxy:status-requested");
+
     public StatusRequestPacket(final @SuppressWarnings("unused") @NotNull ByteBuf buf) {
         this();
     }
 
     @Override
     public void handle(final @NotNull PlayerConnection connection) {
+        // Like the vanilla server, answer a single status request per connection.
+        // Without this, one connection can ask for the full response (favicon included) in a loop.
+        if (connection.getChannel().attr(REQUESTED).getAndSet(Boolean.TRUE) != null) {
+            connection.forceDisconnect();
+            return;
+        }
         TransferProxy.getInstance().getModuleManager().getStatusManager().process(connection);
     }
 

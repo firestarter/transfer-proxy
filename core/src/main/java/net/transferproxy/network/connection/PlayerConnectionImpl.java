@@ -44,6 +44,7 @@ import net.transferproxy.api.network.packet.serverbound.ServerboundPacket;
 import net.transferproxy.api.profile.ClientInformation;
 import net.transferproxy.api.status.StatusResponse;
 import net.transferproxy.api.util.CookieUtil;
+import net.transferproxy.api.util.FormatUtil;
 import net.transferproxy.network.packet.config.clientbound.*;
 import net.transferproxy.network.packet.login.clientbound.LoginCookieRequestPacket;
 import net.transferproxy.network.packet.login.clientbound.LoginDisconnectPacket;
@@ -394,7 +395,8 @@ public class PlayerConnectionImpl extends SimpleChannelInboundHandler<Serverboun
 
     private String getDisplay() {
         if (this.name != null) {
-            return this.name;
+            // The name comes straight from the client and is only length checked
+            return FormatUtil.stripControlCharacters(this.name);
         } else if (this.uuid != null) {
             return this.uuid.toString();
         }

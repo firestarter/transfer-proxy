@@ -168,7 +168,7 @@ public final class BufUtil {
 
     public static byte[] readBytes(final @NotNull ByteBuf buf, final int maxLength) {
         final int length = readVarInt(buf);
-        if (length > maxLength) {
+        if (length < 0 || length > maxLength) {
             throw new DecoderException("Invalid bytes length: " + length + "/" + maxLength);
         }
         final byte[] bytes = new byte[length];
@@ -181,7 +181,7 @@ public final class BufUtil {
                                     final @NotNull Function<ByteBuf, T> objectBuilder,
                                     final int maxLength) {
         final int length = readVarInt(buf);
-        if (length > maxLength) {
+        if (length < 0 || length > maxLength) {
             throw new DecoderException("Invalid array length: " + length + "/" + maxLength);
         }
         final T[] array = arrayBuilder.apply(length);

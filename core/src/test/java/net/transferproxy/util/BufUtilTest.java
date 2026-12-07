@@ -62,6 +62,15 @@ class BufUtilTest {
         assertThrows(IndexOutOfBoundsException.class, () -> BufUtil.readTag(this.buf));
     }
 
+    @Test
+    void testNegativeLengthsAreRejected() {
+        BufUtil.writeVarInt(this.buf, -1);
+        assertThrows(DecoderException.class, () -> BufUtil.readBytes(this.buf, 16));
+        this.buf.clear();
+        BufUtil.writeVarInt(this.buf, -1);
+        assertThrows(DecoderException.class, () -> BufUtil.readArray(this.buf, String[]::new, BufUtil::readString, 16));
+    }
+
     @ParameterizedTest
     @ValueSource(ints = {-127, 127, 0, 10, 500, Integer.MIN_VALUE, Integer.MAX_VALUE})
     void testVarIntWriteReadConsistency(final int value) {

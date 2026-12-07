@@ -24,9 +24,15 @@
 
 package net.transferproxy.network.packet.config;
 
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import net.transferproxy.network.packet.PacketTestBase;
 import net.transferproxy.network.packet.config.payload.BrandPayload;
+import net.transferproxy.util.BufUtil;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class PluginMessagePacketTest extends PacketTestBase {
 
@@ -38,6 +44,20 @@ class PluginMessagePacketTest extends PacketTestBase {
     @Test
     void testWriteReadConsistencyWithNullPayload() {
         this.testOnlyBuffer(new PluginMessagePacket("minecraft:unknown", null), PluginMessagePacket::from);
+    }
+
+    @Test
+    void testUnknownChannelPayloadIsConsumed() {
+        final ByteBuf buf = Unpooled.buffer();
+        BufUtil.writeString(buf, "minecraft:register");
+        buf.writeBytes(new byte[16]);
+
+        final PluginMessagePacket packet = PluginMessagePacket.from(buf);
+
+        assertEquals("minecraft:register", packet.channel());
+        assertNull(packet.payload());
+        // Leftover bytes would fail the extra byte check in PacketDecoder and close the connection
+        assertEquals(0, buf.readableBytes());
     }
 
 }
